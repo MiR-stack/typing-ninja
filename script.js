@@ -40,7 +40,7 @@ function createControlValues(control, values) {
   if (currentValue === control) return;
 
   controlValues.remove();
-  controlValues = createElement("div", "control-values");
+  controlValues = createElement("div", "control-values, controlbox");
 
   const elements = createElements(values);
 
@@ -103,6 +103,12 @@ createPlaceholder(paragraph);
 
 let prevLen;
 let extraWordIdx = [];
+let wordCount = []
+let word = []
+let goalTime;
+let goalWord;
+let startTime;
+let endTIme;
 
 const insertAt = (str, sub, index) => {
   return str.slice(0, index) + sub + str.slice(index);
@@ -116,33 +122,54 @@ textInput.addEventListener("input", (e) => {
 
   const textLen = text.length;
 
+
   const index = textLen - 1;
   const textLetter = text[index];
   const paragraphLetter = paragraph[index];
   const node = textPlaceholder.children[index];
-  console.log("current index:", index);
-  console.log("extrawordidx", extraWordIdx);
 
   if (prevLen >= textLen) {
     const prevNode = textPlaceholder.children[index + 1];
-    if (extraWordIdx.includes(index + 1)) {
+    const isExtraWord = extraWordIdx.includes(index + 1)
+    if (isExtraWord) {
       prevNode.remove();
-      extraWordIdx = extraWordIdx.splice(index, 1);
-      paragraph = removeCharAt(paragraph, index);
+      extraWordIdx.pop()
+      paragraph = removeCharAt(paragraph, index +1);
     }
     prevNode.classList = "";
+    prevLen = textLen
+
+    if(paragraph[index+1] === ' ' && word.length<1){
+        word = wordCount[wordCount.length -1]
+        wordCount.pop()
+    }else{
+        word.pop()
+    }
+
+
     return;
   }
 
   if (paragraphLetter === textLetter) {
     node.classList = "correct";
+
+    word.push(1)
+
+    if (textLetter === ' '){
+        word.pop()
+        wordCount.push(word)
+        word = []
+    }
+
   } else if (paragraphLetter === " ") {
     const extraLetter = createElement("letter", "extra", textLetter);
     textPlaceholder.insertBefore(extraLetter, node);
     paragraph = insertAt(paragraph, textLetter, index);
     extraWordIdx = [...extraWordIdx, index];
+    word.push(0)
   } else {
     node.classList = "incorrect";
+    word.push(0)
   }
 
   prevLen = textLen;
